@@ -2,12 +2,13 @@
 // 新工具要納入備份：在 SOURCES 加一行。
 (() => {
 const SOURCES = [
-  {name:"二手平台", local:["olive_resale_items_v1"], count:d=>list(d.local.olive_resale_items_v1)},
+  {name:"二手交易", key:"二手平台", local:["olive_resale_items_v1"], count:d=>list(d.local.olive_resale_items_v1)},
   {name:"保養櫃", db:"skincare-cabinet", version:2, stores:{items:"id", logs:"id", meta:null}, count:d=>d.db?.items.length||0},
   {name:"衣櫃", db:"wardrobe-closet", version:1, stores:{items:"id"}, count:d=>d.db?.items.length||0,
    local:["wardrobe-bed-seeded","wardrobe-change-days","wardrobe-city","wardrobe-closet","wardrobe-ratings","wardrobe-skirt-moved","wardrobe-towel-days","wardrobe-last-backup"]},
   {name:"桌遊轉盤", local:["boardgame-games","boardgame-off"], count:d=>list(d.local["boardgame-games"])},
 ];
+const id = s => s.key || s.name; // 備份檔裡的欄位名稱
 function list(text){ try{ const a = JSON.parse(text||"[]"); return Array.isArray(a) ? a.length : 0; }catch{ return 0; } }
 const done = req => new Promise((ok, fail)=>{ req.onsuccess = ()=>ok(req.result); req.onerror = ()=>fail(req.error); });
 const finish = t => new Promise((ok, fail)=>{ t.oncomplete = ok; t.onerror = t.onabort = ()=>fail(t.error); });
@@ -41,17 +42,17 @@ async function readSource(s){
 
 async function collect(){
   const tools = {};
-  for(const s of SOURCES) tools[s.name] = await readSource(s);
+  for(const s of SOURCES) tools[id(s)] = await readSource(s);
   return {app:"xiaotiandi", version:1, savedAt:new Date().toISOString(), tools};
 }
 
 // 檔案裡沒有資料的工具不動，避免用空白蓋掉現有資料
-const included = data => SOURCES.filter(s=>data.tools[s.name] && s.count(data.tools[s.name]) > 0);
+const included = data => SOURCES.filter(s=>data.tools[id(s)] && s.count(data.tools[id(s)]) > 0);
 
 function check(data){
   if(data?.app !== "xiaotiandi" || data.version !== 1 || !data.tools) throw new Error("bad file");
   for(const s of SOURCES){
-    const d = data.tools[s.name]; if(!d) continue;
+    const d = data.tools[id(s)]; if(!d) continue;
     if(!Object.values(d.local||{}).every(v=>typeof v === "string")) throw new Error("bad file");
     if(d.db && !Object.keys(s.stores).every(k=>Array.isArray(d.db[k]))) throw new Error("bad file");
   }
@@ -82,7 +83,7 @@ async function restore(data){
   check(data);
   const ok = [], failed = [];
   for(const s of included(data)){
-    try{ await writeSource(s, data.tools[s.name]); ok.push(s.name); }catch(e){ failed.push(s.name); }
+    try{ await writeSource(s, data.tools[id(s)]); ok.push(s.name); }catch(e){ failed.push(s.name); }
   }
   return {ok, failed};
 }
@@ -98,7 +99,7 @@ async function download(){
   // 讓衣櫃、保養櫃知道剛備份過，不再跳提醒
   if(data.tools["衣櫃"].db) localStorage.setItem("wardrobe-last-backup", String(Date.now()));
   const skin = SOURCES.find(s=>s.db === "skincare-cabinet");
-  if(data.tools[skin.name].db){
+  if(data.tools[id(skin)].db){
     const db = await open(skin);
     try{ const t = db.transaction("meta","readwrite"), end = finish(t); t.objectStore("meta").put(Date.now(),"lastBackup"); await end; }
     finally{ db.close(); }
@@ -106,7 +107,7 @@ async function download(){
   return data;
 }
 
-const summary = data => SOURCES.map(s=>`${s.name} ${data.tools[s.name] ? s.count(data.tools[s.name]) : 0}`).join("、");
+const summary = data => SOURCES.map(s=>`${s.name} ${data.tools[id(s)] ? s.count(data.tools[id(s)]) : 0}`).join("、");
 window.XT = {collect, restore, download, check, summary, included};
 
 const $ = id => document.getElementById(id);

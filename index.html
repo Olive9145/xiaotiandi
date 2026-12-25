@@ -29,6 +29,14 @@
   .tile small{font-size:13px;color:#9A7B70;margin-top:-6px}
   .empty{justify-content:center;min-height:190px;border-style:dashed;background:transparent;box-shadow:none;color:#B08F82}
   .empty b{font-size:44px;line-height:1}
+  .box{margin-top:22px;padding:14px;background:#FFFDF8;border:2.5px solid #6B4A42;border-radius:22px 26px 20px 28px/26px 20px 28px 22px;text-align:center}
+  .box h2,dialog h2{font-size:18px;margin:0 0 4px} .box p,dialog p{margin:4px 0;font-size:13px;color:#9A7B70}
+  .row{display:flex;gap:10px;margin-top:10px}
+  button{flex:1;font:inherit;font-size:16px;color:#6B4A42;background:#F8D4D2;border:2px solid #6B4A42;border-radius:999px;padding:10px 8px;cursor:pointer}
+  button.plain{background:#FFFDF8}
+  #status{min-height:1.4em;margin-top:8px}
+  dialog{font-family:inherit;color:#6B4A42;background:#FFFDF8;border:2.5px solid #6B4A42;border-radius:22px;width:min(340px,92vw);padding:18px}
+  dialog .row{flex-direction:column}
 </style>
 </head>
 <body>
@@ -38,6 +46,25 @@
     <div><h1>小天地</h1><p>今天想打開哪一個？</p></div>
   </header>
   <nav class="grid" id="grid" aria-label="小工具"></nav>
+  <section class="box">
+    <h2>資料一次打包</h2>
+    <p>二手平台、保養櫃、衣櫃、桌遊轉盤</p>
+    <div class="row"><button type="button" id="backup">下載備份</button><button type="button" class="plain" id="restore">匯入備份</button></div>
+    <p id="status" role="status"></p>
+    <input type="file" id="file" accept=".json,application/json" hidden>
+  </section>
+  <dialog id="ask">
+    <h2>要用備份取代目前資料嗎？</h2>
+    <p>備份時間：<span id="when"></span></p>
+    <p>備份檔筆數：<span id="fileInfo"></span></p>
+    <p>目前筆數：<span id="nowInfo"></span></p>
+    <p>備份後才新增的內容會不見。備份裡是 0 筆的工具不會變動。只匯入自己下載的檔案，並先關掉其他開著的工具。</p>
+    <div class="row">
+      <button type="button" class="plain" id="saveNow">先下載目前資料</button>
+      <button type="button" id="go">確定匯入</button>
+      <button type="button" class="plain" id="cancel">取消</button>
+    </div>
+  </dialog>
 </main>
 <script>
 // 新增工具：在 icons/ 放一張圖，再照樣子加一行就好
@@ -56,5 +83,6 @@ for (const t of TOOLS) {
 }
 grid.insertAdjacentHTML("beforeend", '<div class="tile empty"><b aria-hidden="true">＋</b><span>新工具</span><small>留給下一個點子</small></div>');
 </script>
+<script src="backup.js"></script>
 </body>
 </html>

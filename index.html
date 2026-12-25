@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>小天地</title>
+<meta name="theme-color" content="#FBF5EA">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/home-192.png">
+<link rel="apple-touch-icon" href="icons/home-512.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@700&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#FBF5EA radial-gradient(#EACEAE55 1.5px,transparent 1.6px) 0 0/22px 22px;color:#6B4A42;
+       font-family:"LXGW WenKai TC",-apple-system,"PingFang TC","Noto Sans TC",sans-serif;font-weight:700}
+  main{max-width:460px;margin:0 auto;padding:max(24px,env(safe-area-inset-top)) 16px 40px}
+  header{display:flex;align-items:center;gap:14px;margin-bottom:22px}
+  header img{width:64px;height:64px;border-radius:20px}
+  h1{font-size:26px;margin:0} header p{margin:2px 0 0;font-size:15px;color:#9A7B70}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .tile{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 8px 12px;text-decoration:none;color:inherit;
+        background:#FFFDF8;border:2.5px solid #6B4A42;border-radius:26px 22px 28px 20px/22px 28px 20px 26px;box-shadow:3px 4px 0 #6B4A4233}
+  .tile:nth-child(even){border-radius:22px 28px 20px 26px/28px 22px 26px 20px}
+  .tile:active{transform:translate(2px,3px);box-shadow:1px 1px 0 #6B4A4233}
+  .tile:focus-visible{outline:3px solid #5585C3;outline-offset:3px}
+  .tile img{width:100%;max-width:128px;aspect-ratio:1;border-radius:28%}
+  .tile span{font-size:19px}
+  .tile small{font-size:13px;color:#9A7B70;margin-top:-6px}
+  .empty{justify-content:center;min-height:190px;border-style:dashed;background:transparent;box-shadow:none;color:#B08F82}
+  .empty b{font-size:44px;line-height:1}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <img src="icons/home-192.png" alt="">
+    <div><h1>小天地</h1><p>今天想打開哪一個？</p></div>
+  </header>
+  <nav class="grid" id="grid" aria-label="小工具"></nav>
+</main>
+<script>
+// 新增工具：在 icons/ 放一張圖，再照樣子加一行就好
+const TOOLS = [
+  {name:"二手平台", note:"整理出清好物", icon:"resale",   url:"https://olive9145.github.io/resale-manager/"},
+  {name:"保養櫃",   note:"保養與生活用品", icon:"skincare", url:"https://olive9145.github.io/skincare-cabinet/"},
+  {name:"衣櫃",     note:"穿搭和寢具",     icon:"closet",   url:"https://olive9145.github.io/wardrobe-closet/"},
+  {name:"桌遊轉盤", note:"今天玩哪款",     icon:"wheel",    url:"https://olive9145.github.io/boardgame-wheel/"},
+  {name:"刷卡小抄", note:"結帳前看一下",   icon:"card",     url:"https://claude.ai/artifact/PTTu4PmAQApECP4chWPnvA"},
+  {name:"韓文發音", note:"點一下唸給你聽", icon:"korean",   url:"https://claude.ai/artifact/MMiiwcMKQczb4cnRY62Pn4"},
+];
+const grid = document.getElementById("grid");
+for (const t of TOOLS) {
+  grid.insertAdjacentHTML("beforeend",
+    `<a class="tile" href="${t.url}"><img src="icons/${t.icon}-512.png" alt=""><span>${t.name}</span><small>${t.note}</small></a>`);
+}
+grid.insertAdjacentHTML("beforeend", '<div class="tile empty"><b aria-hidden="true">＋</b><span>新工具</span><small>留給下一個點子</small></div>');
+</script>
+</body>
+</html>
